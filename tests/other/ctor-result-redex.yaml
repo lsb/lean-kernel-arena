@@ -1,0 +1,29 @@
+description: |
+  A constructor whose result type is the inductive type only after reduction.
+
+  The export declares
+  ```
+  inductive T : Type
+    | mk : (fun X : Type => X) T
+  ```
+  with the recursor that `inductive T : Type | mk : T` has.
+
+  The official kernel walks through the type of a constructor as written: it
+  peels off the leading `∀` and requires what remains to be the inductive type
+  applied to its parameters and indices.  So it rejects this declaration
+  ("invalid return type for 'T.mk'"), although it does reduce the types of the
+  constructor's *fields* (see `other/field-type-alias`) and the type of the
+  inductive type itself (see `other/inductive-type-alias`).
+
+  eink0rn (`ca5c1d2`) accepts it: `goFields` in `src/Kernel/Inductive.hs` works on
+  the weak head normal form.  mathgraph (`bc704ee`) and sokonanoda (`3e55ea5`)
+  accept it too.  Up to conversion this is an ordinary unit type, so this is not a
+  way to prove `False`.
+
+  The tutorial test `reduceCtorType` has the same kind of constructor and expects
+  a rejection as well, but its recursor is a dummy, so a checker can reject it
+  for that reason.  Here the recursor is the right one.
+  `corner-cases/positivity-whnf` is a similar question about recursive fields.
+# Hand-written export file.
+file: tests/other/ctor-result-redex.ndjson
+outcome: reject

@@ -1,0 +1,23 @@
+description: |
+  The kernel's `Nat` literal extension on literals beyond 64 bits.
+
+  Theorems of the form `Nat.op a b = c := rfl`, one per accelerated
+  operation (`Nat.add`, `sub`, `mul`, `div`, `mod`, `gcd`, `beq`, `ble`,
+  `pow`, `land`, `lor`, `xor`, `shiftLeft`, `shiftRight`), where the
+  operands and most results exceed `2^64` (e.g. `Nat.gcd` of two 100-bit
+  numbers whose gcd is a 86-bit number, `Nat.pow 3 200`, the bitwise
+  operations on 120-bit numbers). It also checks the edge conventions that
+  bignum libraries do not provide directly: `n / 0 = 0`, `n % 0 = n`, and
+  truncated subtraction `b - a = 0` for `b < a`, and an addition that carries
+  out of 64 bits.
+
+  A checker that implements the literal operations with fixed-width machine
+  integers silently wraps around (and then rejects, or worse, accepts a wrong
+  equation), and one that does not implement the extension for some operation
+  must unfold the definition by binary or unary recursion, which is
+  infeasible at this size.  `other/nat-lit-add`, `-sub` and `-ble` use only
+  32-bit values; `bugs/nat-shift-huge` and `bugs/nat-log2-*` cover other
+  operations.
+leanfile: tests/other/nat-lit-bignum.lean
+export-decls: ["natLitBigAddCarry", "natLitBigSub", "natLitBigSubTrunc", "natLitBigMul", "natLitBigDiv", "natLitBigMod", "natLitBigDivZero", "natLitBigModZero", "natLitBigGcd", "natLitBigBeqTrue", "natLitBigBeqFalse", "natLitBigBleFalse", "natLitBigPow", "natLitBigLand", "natLitBigLor", "natLitBigXor", "natLitBigShiftLeft", "natLitBigShiftRight"]
+outcome: accept

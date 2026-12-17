@@ -1,0 +1,48 @@
+description: |
+  Inductive types nested in one type of a *mutual* pair of containers.
+
+  ```
+  mutual
+  inductive OddList (α : Type) : Type
+    | cons (a : α) (tail : EvenList α) : OddList α
+  inductive EvenList (α : Type) : Type
+    | nil : EvenList α
+    | cons (a : α) (tail : OddList α) : EvenList α
+  end
+  inductive EvenTree : Type
+    | node (children : EvenList EvenTree) : EvenTree
+  ```
+
+  To eliminate the nested occurrence `EvenList EvenTree`, the official kernel
+  adds one auxiliary type for *every* type of the container's mutual block, in
+  the order of the block (`replace_if_nested` in `inductive.cpp`).  So the
+  auxiliary types here are `OddList EvenTree` and then `EvenList EvenTree`,
+  although only the second one occurs in `EvenTree.node`, and the motives and
+  minor premises of `EvenTree.rec` come in that order.  For the same reason
+  `SingleTree`, which is nested in the first type of
+
+  ```
+  mutual
+  inductive Single (α : Type) : Type | mk (a : α) : Single α
+  inductive Wrapped (α : Type) : Type | mk (a : Single α) : Wrapped α
+  end
+  ```
+
+  has two auxiliary types (`numNested` is 2), although `Single` never mentions
+  `Wrapped`.
+
+  eink0rn (`ca5c1d2`) rejects both declarations.  `planNesting` in
+  `src/Front/Lower.hs` adds a container when it meets an occurrence of it, so it
+  finds `EvenList EvenTree` before `OddList EvenTree` and derives a recursor whose
+  motives are swapped ("the declared recursor type is not the one this inductive
+  type justifies"), and it finds only one of the two containers of `SingleTree`
+  ("the block has 1 nested occurrence(s) but declares 2").  sedno (`4bf543a`)
+  declines.
+
+  sieve (`41d90a1`) rejects `SingleTree` for the same reason (it expects
+  `numNested` to be 1), and ind-models (`86caadd`) stops with an internal error
+  ("recursive positions and hypotheses do not line up"). nanobruijn (`2712fa6`)
+  panics on the containers already, see `other/mutual-structure-member`.
+leanfile: tests/other/nested-via-second-mutual.lean
+export-decls: ["EvenTree", "SingleTree"]
+outcome: accept

@@ -1,0 +1,25 @@
+description: |
+  Structure eta for recursive structures.
+
+  ```
+  structure Strm where      -- directly recursive (and empty)
+    head : Nat
+    tail : Strm
+  structure Rose where      -- nested
+    label : Nat
+    children : List Rose
+  theorem etaStructRecursive (x : Strm) : x = ⟨x.head, x.tail⟩ := rfl
+  theorem etaStructNested (x : Rose) : x = ⟨x.label, x.children⟩ := rfl
+  ```
+
+  Both types are structures in the sense needed for primitive projections
+  (one constructor, no indices), and Lean generates `Strm.head`,
+  `Rose.children` etc. as primitive projections.  Whether eta holds for them
+  is a design choice: one step of eta is harmless for recursive types, but
+  the elaborator's `isDefEq` refuses it (so these proofs are produced
+  without it), as do the official kernel's structure-eta rules, which apply
+  only to non-recursive inductive types.  A checker that has eta for every
+  structure-like type accepts this.
+leanfile: tests/corner-cases/eta-struct-recursive.lean
+export-decls: ["etaStructRecursive", "etaStructNested"]
+outcome: either

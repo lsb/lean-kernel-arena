@@ -1,0 +1,26 @@
+description: |
+  Recursor reduction for a nested inductive whose recursive occurrences go
+  through two different containers, one of them itself nested:
+
+  ```
+  inductive T (α : Type u) : Type u
+    | node : α → List (Prod Nat (T α)) → Option (T α) → T α
+  ```
+
+  Nested-inductive elaboration turns this into a mutual block with three
+  auxiliary types, for `List (Prod Nat (T α))`, `Option (T α)` and
+  `Prod Nat (T α)` (the last one discovered only while translating the
+  constructors of the first).  `T.rec` therefore has four motives and six
+  minor premises, and `T.rec_1`, `T.rec_2`, `T.rec_3` are the recursors on
+  the auxiliary occurrences.  The theorems evaluate a weighted sum written
+  with `T.rec`, and a node count written with the auxiliary recursor
+  `T.rec_1`, on a concrete tree that uses every constructor.
+
+  A checker must find the nested occurrences transitively (including the one
+  under `Prod` inside `List`), order the motives as the elaborator does, and
+  translate the auxiliary recursors' rules back to `List`, `Option` and
+  `Prod` constructors.  The tutorial only has nesting through a single
+  container.
+leanfile: tests/other/nested-multi-container.lean
+export-decls: ["nestedRec", "nestedAuxRec"]
+outcome: accept

@@ -1,0 +1,13 @@
+description: |
+  A constructor field whose type reduces to a sort without being one, and that
+  is used as the type of the next field.
+
+      def Id1 (α : Type 1) : Type 1 := α
+      inductive Dyn : Type 1
+        | mk (α : Id1 Type) (a : α) : Dyn
+
+  mini (3a88e8c) rejects it ("Expected a sort"): when it computes the universe
+  of the field `a`, it expects the type of `α` to be syntactically a sort.
+leanfile: tests/other/ctor-field-sort-whnf.lean
+export-decls: ["Dyn"]
+outcome: accept

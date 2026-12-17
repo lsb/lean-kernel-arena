@@ -1,0 +1,22 @@
+description: |
+  An inductive family whose type ends in a sort only after unfolding a
+  definition.
+
+  ```
+  def Predicate (α : Type) : Type := α → Prop
+  inductive IsTrue : Predicate Bool
+    | intro : IsTrue true
+  ```
+
+  The official kernel reduces the type of an inductive type to weak head normal
+  form when it looks for the parameters, the indices and the resulting sort
+  (`check_inductive_types` in `inductive.cpp`), so `IsTrue` has one index and
+  lives in `Prop`.
+
+  sedno (`4bf543a`) rejects the declaration ("an inductive type must end in a
+  sort"): the rules of `kernel.sed` for inductive types match the type as written.
+
+  canonical-min (`0acb45d`) rejects it too.
+leanfile: tests/other/inductive-type-alias.lean
+export-decls: ["isTrue_imp"]
+outcome: accept

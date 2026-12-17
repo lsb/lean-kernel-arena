@@ -1,0 +1,27 @@
+description: |
+  Structure eta for a type that is not recursive itself, but is declared
+  together with a recursive one.
+
+  ```
+  mutual
+  inductive Label : Type
+    | mk (val : Bool) : Label
+  inductive Chain : Type
+    | nil : Chain
+    | cons (a : Label) (tail : Chain) : Chain
+  end
+  theorem etaMutualMember (a : Label) : a = Label.mk a.1 := rfl
+  ```
+
+  `Label` has one constructor and no indices, and its constructor mentions
+  neither `Label` nor `Chain`.  The official kernel computes `isRec` once for the
+  whole block, so `Label` counts as recursive because `Chain` is, and the
+  structure-eta rules do not apply to it.  Declared on its own, or in a block
+  without a recursive type, `Label` would have eta.
+
+  Nothing speaks against eta for `Label` except that the official kernel does not
+  have it, so the outcome is `either`.  eink0rn (`ca5c1d2`), which has eta for all
+  structure-like types (see `corner-cases/eta-struct-recursive`), accepts this.
+leanfile: tests/corner-cases/eta-struct-mutual-member.lean
+export-decls: ["etaMutualMember"]
+outcome: either

@@ -1,0 +1,22 @@
+description: |
+  An inductive proposition whose sort is written `Sort (imax 1 0)`.
+
+  ```
+  inductive MyNonempty : Sort (imax 1 0)
+    | intro (α : Type) (a : α) : MyNonempty
+  ```
+
+  `imax 1 0` is `0` for every assignment, so `MyNonempty` is a proposition, and
+  the fields of its constructor may live in any universe.
+
+  sedno (`4bf543a`) rejects the declaration ("universe level constraint fails").
+  `kernel.sed` exempts the constructors of a type from the universe check only if
+  the level of the type is literally written `0`.  See
+  `bugs/proj-of-imax-prop` for such levels in the typing of projections.
+
+  mini (`3a88e8c`) rejects it too ("Expected level inequality does not hold: 2 ≤
+  (imax 1 0)").
+# Declared through `addDecl`: the elaborator replaces `imax 1 0` by `0`.
+leanfile: tests/other/inductive-prop-level.lean
+export-decls: ["MyNonempty"]
+outcome: accept

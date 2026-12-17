@@ -1,0 +1,30 @@
+description: |
+  Recursor reduction for a mutual block of indexed, universe-polymorphic
+  inductive families.
+
+  ```
+  mutual
+  inductive Tree (α : Type u) : Nat → Type u
+    | leaf : α → Tree α 1
+    | node : {n : Nat} → Forest α n → Tree α n
+  inductive Forest (α : Type u) : Nat → Type u
+    | nil : Forest α 0
+    | cons : {m n : Nat} → Tree α m → Forest α n → Forest α (Nat.add m n)
+  end
+  ```
+
+  The theorems evaluate, by `rfl`, functions written directly with
+  `Tree.rec` and `Forest.rec` (two motives each, both indexed) on concrete
+  trees: a leaf sum, a forest width, and a recursor into the index-dependent
+  family `fun n _ => Fin (n + 1)`.
+
+  A checker has to derive one recursor per type of the block, each with a
+  motive and minor premises for *all* types of the block, give each
+  recursive field the induction hypothesis of the right motive, and, in the
+  rules, instantiate the indices of the motive from the constructor's result
+  type (here `Nat.add m n`, not a variable).  The tutorial has no mutual
+  inductive types, and `init` only exercises non-indexed ones in a way that
+  rarely reduces their recursors.
+leanfile: tests/other/mutual-indexed-rec.lean
+export-decls: ["mutualTreeRec", "mutualForestRec", "mutualDepMotive"]
+outcome: accept

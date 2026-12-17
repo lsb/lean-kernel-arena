@@ -1,0 +1,31 @@
+description: |
+  A primitive projection out of a type of a mutual block.
+
+  ```
+  mutual
+  inductive Label : Type
+    | mk (val : Bool) : Label
+  inductive Chain : Type
+    | nil : Chain
+    | cons (a : Label) (tail : Chain) : Chain
+  end
+  def Label.get (a : Label) : Bool := a.1
+  theorem Label.get_mk (b : Bool) : (Label.mk b).get = b := rfl
+  ```
+
+  A projection only needs a type with one constructor and no indices.  It does
+  not matter that `Label` is declared together with another type.  (Structure
+  *eta* is a different matter, see `corner-cases/eta-struct-mutual-member`.)
+
+  sedno (`4bf543a`) rejects this ("projection out of a term whose type is not a
+  structure").  `kernel.sed` marks a type as structure-like (`{S ..}`) only if it is
+  the only type of its block, and uses that mark both for eta and for typing
+  projections.  Its `docs/notes.md` lists this as a known limitation.
+
+  nanobruijn (`2712fa6`) rejects it with a panic: `src/inductive.rs` asserts
+  that `isRec` of `Label` is what it computes from the constructors of `Label`
+  alone (`false`), but the flag belongs to the whole block (`true`, because of
+  `Chain`).
+leanfile: tests/other/mutual-structure-member.lean
+export-decls: ["Label.get_mk"]
+outcome: accept

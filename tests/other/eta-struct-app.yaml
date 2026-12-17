@@ -1,0 +1,10 @@
+description: |
+  Structure eta for a term that is a stuck application:
+  `Pair.mk (f n).fst (f n).snd = f n` by `rfl`.
+
+  mini (3a88e8c) rejects it.  In `assertIsDefEqImpl` (`MiniKernel/Kernel.lean`)
+  the case of two applications, which compares functions and arguments, comes
+  before structure eta, and both sides are applications here.
+leanfile: tests/other/eta-struct-app.lean
+export-decls: ["eta_app"]
+outcome: accept

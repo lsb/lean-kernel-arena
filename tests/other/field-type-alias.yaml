@@ -1,0 +1,28 @@
+description: |
+  A recursive field whose type is a function type only after unfolding a
+  definition.
+
+  ```
+  def Family (α : Type) : Type := Bool → α
+  inductive BinTree : Type
+    | leaf : BinTree
+    | node (children : Family BinTree) : BinTree
+  ```
+
+  The positivity check and the construction of the recursor work on the weak
+  head normal form `Bool → BinTree` of the field's type, so `node` has an
+  induction hypothesis `∀ b, motive (children b)`.  The flag `isReflexive` of the
+  exported type is nevertheless `false`: the official kernel computes it from the
+  field type as written (`is_reflexive` in `inductive.cpp` asks `is_pi(arg_type)`
+  without reducing it).  The flag is informational, and nothing in the kernel
+  depends on it.
+
+  eink0rn (`ca5c1d2`) rejects the declaration: "BinTree is declared with
+  isReflexive = false, but the kernel derives true".  It derives the flag from the
+  reduced field type (`aiReflexive` in `src/Kernel/Inductive.hs`) and insists
+  that the export agrees (`derivedFlag` in `src/Front/Block.hs`).
+
+  sieve (`41d90a1`) rejects it with the same complaint about `is_reflexive`.
+leanfile: tests/other/field-type-alias.lean
+export-decls: ["BinTree.left_node"]
+outcome: accept

@@ -1,0 +1,30 @@
+description: |
+  Computing with string literals by reduction.
+
+  ```
+  theorem strLitBytes :
+      "aé€".toByteArray.size = (String.ofList ['a', 'b', 'c', 'd', 'e', 'f']).toByteArray.size := rfl
+  theorem strLitAppend : "ab" ++ "é" = String.ofList ['a', 'b', 'é'] := rfl
+  theorem strLitPush : "ab".push '€' = String.ofList ['a', 'b', '€'] := rfl
+  ```
+
+  A string literal is an atom in the export.  To reduce `++` or
+  `String.push` applied to one, a checker must expand it to
+  `String.ofList [Char.ofNat 97, …]` and then evaluate the UTF-8 encoding
+  in `String.ofList` by ordinary reduction on `ByteArray`s, `UInt8`s and
+  the proof-carrying `String.ofByteArray` structure, and compare the result
+  with a string that is not a literal.  `strLitBytes` takes the primitive
+  projection `String.toByteArray` of a literal, so the literal must also be
+  expanded when it is the major premise of a projection; its right-hand
+  side is a different string of the same byte length, so no syntactic
+  shortcut applies.
+
+  `bugs/str-lit-utf8` only checks the shape of the expansion; this test
+  checks that a checker can compute with it.  (Every statement mentions
+  `String.ofList` because the official `leanchecker` replays a declaration
+  after the constants it references, and a literal's expansion is not a
+  reference.  A variant with `"aé€".length = 3`, which also decodes UTF-8,
+  was left out: its export is 16 MB.)
+leanfile: tests/other/str-lit-reduce.lean
+export-decls: ["strLitBytes", "strLitAppend", "strLitPush"]
+outcome: accept
