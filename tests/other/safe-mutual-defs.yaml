@@ -1,0 +1,31 @@
+description: |
+  Proof of `False` from two safe definitions that refer to each other and
+  claim to be one mutual block.
+
+  After `False` and `False.rec`, the export declares
+  ```
+  def loopA : False := loopB      -- all: [loopA, loopB]
+  def loopB : False := loopA      -- all: [loopA, loopB]
+  theorem inconsistent : False := loopA
+  ```
+  Each value has the declared type once both constants are in the
+  environment, so a checker that adds the declared types of a mutual block
+  first and checks the values afterwards accepts the file.
+
+  The kernel admits mutually recursive definitions only when they are `unsafe`
+  or `partial` (and such constants cannot be used in a theorem, see
+  `tutorial/falseFromUnsafe` and `tutorial/falseFromPartial`). A safe
+  definition is checked on its own, against the constants declared before it,
+  whatever its `all` field says: `all` lists more than one name in ordinary
+  exports too, for definitions by mutual structural recursion, see
+  `other/safe-mutual-defs-ok`. The official kernel rejects `loopA` with
+  `unknown constant 'loopB'`.
+
+  This differs from `tutorial/selfProof`, a theorem that refers to itself, in
+  that each value refers only to the other constant, and in the claim that the
+  two form a mutual block.
+# Hand-written export file: Lean refuses the definitions, so lean4export
+# cannot produce them. `False` is copied from tests/other/extra-rec.ndjson,
+# with the name indices renumbered.
+file: tests/other/safe-mutual-defs.ndjson
+outcome: reject

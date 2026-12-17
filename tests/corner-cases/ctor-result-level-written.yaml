@@ -1,0 +1,10 @@
+description: |
+  A constructor of `L.{u}` whose result is written `L.{max u u} α`.
+
+  The universe levels `u` and `max u u` are equal, but not syntactically.  The
+  official kernel compares the levels of occurrences of the inductive type with
+  the universe parameters syntactically, and rejects the declaration.  eink0rn,
+  nanoda, nanobruijn and nanoclo compare them up to equality, and accept.
+# Hand-edited export file.
+file: tests/corner-cases/ctor-result-level-written.ndjson
+outcome: either

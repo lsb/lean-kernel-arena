@@ -1,0 +1,23 @@
+description: |
+  A theorem whose stated type is itself ill-typed.
+
+  The export contains the single declaration
+  ```
+  theorem t : (fun (n : Prop) => ∀ p : Prop, p → p) Prop := fun p h => h
+  ```
+  The type applies a function expecting a proposition to `Prop`, which is a
+  `Type`, so it does not type-check (it only becomes well-typed after
+  β-reduction).  The official kernel rejects it ("application type mismatch").
+
+  `canonical-min` (rev `0acb45d`) accepted it: for definitions and theorems
+  `checkEnvironment` in `ArenaMain.lean` only calls
+  `CanonicalMin.Arena.checkExpr value type`, which translates the type with
+  CanonicalLean (which puts the type in weak head normal form first, here
+  erasing the ill-typed redex) and checks the value against the translation;
+  nothing checks that the declared type is a well-typed type (the declaration is then added
+  with `addUnchecked`).  Unlike `tutorial/011_nonTypeAxiom`, which covers the
+  same gap for axioms (whose types `canonical-min` does not look at at all),
+  this is a theorem, whose value *is* checked.
+file: tests/bugs/ill-typed-theorem-type.ndjson
+outcome: reject
+# Hand-written export file: lean4export cannot produce it.

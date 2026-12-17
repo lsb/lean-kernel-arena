@@ -1,0 +1,28 @@
+description: |
+  A recursive occurrence with a different parameter.
+
+  The export declares, without a recursor,
+  ```
+  inductive T (A : Type) : Type
+    | nil : T A
+    | mk (x : T (A → A)) : T A
+  ```
+  where `A` is a *parameter* (`numParams` is 1, `numIndices` is 0).  The recursive
+  occurrence `T (A → A)` is not applied to the parameter `A`.  Such a type has to
+  be declared with `A` as an index, which puts it into `Type 1`; as it stands the
+  declaration has no recursor, since the motive is only defined for `T A`.
+
+  The official kernel rejects it ("invalid occurrence of datatype 'T' being
+  declared: it must be applied to the parameters and universe levels of the
+  mutual declaration").  `corner-cases/nested-nonuniform-param` is the
+  corresponding question for a *nested* occurrence, whose outcome
+  is debatable.
+
+  evmlean (`7157f68`) accepts the declaration.  `_posCheck` in
+  `contracts/LeanKernel.sol` accepts a field of type `T args` if no argument
+  mentions the types of the block, but does not compare the arguments with the
+  parameters.  As evmlean also accepts an inductive type that comes without its
+  recursor, nothing else fails.  No proof of `False` is known to follow.
+# Hand-written export file.
+file: tests/other/nonuniform-rec-param.ndjson
+outcome: reject

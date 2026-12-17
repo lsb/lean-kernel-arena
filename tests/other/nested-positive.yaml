@@ -1,0 +1,16 @@
+description: |
+  A nested inductive type that occurs in a positive parameter of its container.
+
+  Valid counterpart of `other/nested-negative`: with the same
+  `structure Fn (α β : Type) where f : α → β`, the type
+  ```
+  inductive Good : Type | leaf | mk : Fn Bool Good → Good
+  ```
+  is nested through the second parameter of `Fn`, which occurs positively in
+  the field `f : α → β`, so the auxiliary constructor has the field
+  `Bool → Good` and `Good` is a valid (reflexive) nested inductive. The test
+  also checks `Good.rec` on a node:
+  `child_mk (g : Good) : child (Good.mk ⟨fun _ => g⟩) = g := rfl`.
+leanfile: tests/other/nested-positive.lean
+export-decls: ["child_mk"]
+outcome: accept

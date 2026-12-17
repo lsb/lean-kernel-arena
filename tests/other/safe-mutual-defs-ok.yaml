@@ -1,0 +1,13 @@
+description: |
+  Safe definitions by mutual structural recursion, whose `all` fields list the
+  whole mutual block.
+
+  Valid counterpart of `other/safe-mutual-defs`: `isEven` and `isOdd` are
+  defined by mutual structural recursion on a unary `N`, and the export of
+  `isEven_two : isEven (.succ (.succ .zero)) = true := rfl` contains safe,
+  non-recursive kernel definitions whose `all` field is `[isEven, isOdd]`.
+  Each of them only refers to constants declared before it, so a kernel must
+  accept them even though they claim to be one mutual block.
+leanfile: tests/other/safe-mutual-defs-ok.lean
+export-decls: ["isEven_two"]
+outcome: accept

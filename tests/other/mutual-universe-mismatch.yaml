@@ -1,0 +1,33 @@
+description: |
+  Proof of `False` from a mutual inductive block whose types live in different
+  universes.
+
+  The export declares the block
+  ```
+  mutual
+  inductive B : Type | b1 | b2
+  inductive A : Prop | mk : B → A
+  end
+  ```
+  with `all: [B, A]`, together with the recursors `B.rec` and `A.rec` that the
+  kernel would generate if `A` were in `Type`: both eliminate into `Sort u`.
+  Since `A` is a proposition, `A.mk B.b1` and `A.mk B.b2` are definitionally
+  equal by proof irrelevance, while the large eliminator
+  `get : A → B := A.rec (fun _ => B) (fun _ => B) B.b1 B.b2 (fun b _ => b)`
+  takes them to `B.b1` and `B.b2`. A predicate `IsB1 : B → Prop` defined with
+  `B.rec` then turns `True.intro : IsB1 (get (A.mk B.b1))` into
+  `theorem boom : False`, without axioms.
+
+  A kernel must reject the block: all types of a mutual block must have the
+  same result universe. The official kernel rejects it with `mutually
+  inductive types must live in the same universe`. A checker that omits this
+  check and determines the result level (and with it the elimination
+  restriction) from the first type of the block, `B`, admits `A.rec` with
+  large elimination.
+# Frozen as a static export file: the block is injected with the private,
+# kernel-bypassing `Environment.lakeAdd` (copied from a valid block in which
+# `A : Type`, with only the type of `A` changed to `Prop`), which is liable to
+# change. It was produced by tests/other/mutual-universe-mismatch.lean, kept next
+# to it as the reproducer, with the toolchain from tests/lean-toolchain (v4.36.0).
+file: tests/other/mutual-universe-mismatch.ndjson
+outcome: reject

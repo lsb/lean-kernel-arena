@@ -1,0 +1,30 @@
+description: |
+  A declaration that reuses a name already taken by a nested inductive.
+
+  The export declares the nested inductive
+  ```
+  inductive Tree where
+    | node : List Tree → Tree
+  ```
+  (with `List` and `True` from the prelude) and afterwards
+  `def Tree.node : Prop := True`, a second declaration of the name of
+  `Tree`'s constructor.  The official checker rejects the export
+  ("Duplicate declaration: Tree.node").
+
+  `metalean` (both `metalean-fast` and `metalean-slow`, rev `cc8ccb6`)
+  accepted it.  Its arena run script first passes the export through
+  `scripts/filter` (`src/main.rs`), which drops every inductive block with
+  `numNested > 0` together with everything that refers to it, since the
+  checker does not support nested inductives.  The later `def Tree.node` does
+  not refer to `Tree`, so it is kept, and the checker, which never sees the
+  dropped block, finds nothing to clash with (`FState.checkFresh` in
+  `Checker/Fast/Loader.lean` only consults the names it has seen).  Unlike
+  the other tests that `metalean` gets wrong this way (`bugs/nested-rec-hijack`
+  and friends), the nested inductive here is perfectly valid: what goes
+  unchecked is a property of the declarations around it, which the dropped
+  declaration was needed to establish.
+file: tests/bugs/nested-duplicate-name.ndjson
+outcome: reject
+# Produced by lean4export (toolchain from tests/lean-toolchain, v4.36.0) from the
+# Lean snippet above, with `export-decls: [Tree, dup]` where `def dup : Prop := True`,
+# then edited by hand to rename `dup` to `Tree.node`.

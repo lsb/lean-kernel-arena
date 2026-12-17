@@ -1,0 +1,26 @@
+description: |
+  A field that only fits because the type is a proposition when it would not.
+
+  The export declares
+  ```
+  inductive AnyProp.{u} : Sort u
+    | mk (p : Prop) : AnyProp
+  ```
+  with a recursor that eliminates into `Prop` only.  The field `p : Prop` lives in
+  `Sort 1`, and `1 ≤ u` does not hold for every `u`, so the official kernel
+  rejects the declaration ("universe level of type_of(arg #1) of 'AnyProp.mk' is
+  too big for the corresponding inductive datatype").
+
+  It is nevertheless harmless.  For `u = 0` the type is a proposition, whose
+  fields may live in any universe, and for every other `u` the field fits.  In a
+  single inequality, `imax 1 u ≤ u` holds for every `u`.  At each `u` this is a
+  declaration that the kernel accepts, so the outcome is `either`.
+
+  eink0rn (`ca5c1d2`) accepts it, since it uses that inequality as the universe
+  condition for fields (`goFields` in `src/Kernel/Inductive.hs`; a deliberate
+  divergence, see section 12.2 of its `SPEC.md`).  `corner-cases/proj-maybe-prop`
+  and `corner-cases/large-elim-maybe-prop` ask similar questions about the uses
+  of such a type.
+# Hand-written export file.
+file: tests/corner-cases/maybe-prop-field.ndjson
+outcome: either

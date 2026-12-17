@@ -1,0 +1,23 @@
+description: |
+  A λ-binder whose type annotation is ill-typed.
+
+  The export contains the single declaration
+  ```
+  theorem t : ∀ (p : Prop), p → p := fun (p : Prop) (h : p p) => h
+  ```
+  where the annotation `p p` applies a proposition to an argument.  The
+  official kernel rejects it ("function expected"); with a well-typed but
+  wrong annotation such as `(h : Prop)` it rejects with a declaration type
+  mismatch.
+
+  `canonical-min` (rev `0acb45d`) accepted both.  `checkExpr` in
+  `CanonicalMin/Arena.lean` translates the value with CanonicalLean's
+  `toTerm value type` (`Canonical/ToCanonical.lean`), which follows the
+  *expected* type: for each `∀` of the expected type it applies the value to a
+  fresh variable of that binder type and β-reduces with `whnf`, so the λs of
+  the value and their binder annotations are gone before anything is
+  checked.  The annotations are therefore neither type-checked nor compared
+  with the expected type.
+file: tests/bugs/lambda-binder-unchecked.ndjson
+outcome: reject
+# Hand-written export file: lean4export cannot produce it.

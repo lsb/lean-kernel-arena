@@ -1,0 +1,15 @@
+description: |
+  An inductive type whose type is ill-typed, but reduces to `Prop`.
+
+  The export declares `inductive F : (fun _ : Prop => Prop) Prop` without
+  constructors.  The argument `Prop` has type `Type`, not `Prop`, so the type of
+  `F` is not well-typed, and the official kernel rejects it (application type
+  mismatch).
+
+  kiota (f7c0960) accepts it.  `check_inductive_group_structure` in `src/tc.rs`
+  takes the type of an inductive type apart with `ensure_pi` and `ensure_sort`,
+  which reduce it, without ever inferring its type.  The types of constructor
+  parameters are not inferred either.  No proof of `False` from this is known.
+# Hand-written export file: lean4export cannot produce it.
+file: tests/bugs/inductive-type-ill-typed.ndjson
+outcome: reject
