@@ -1,0 +1,23 @@
+description: |
+  A use of `Quot` in an export that lacks the `quot` record for `Quot` itself.
+
+  The export is the one of
+  ```
+  def useQuot : (Bool → Bool → Prop) → Type := Quot
+  ```
+  without the `quot` record of kind `type`.  The records for `Quot.mk`,
+  `Quot.lift` and `Quot.ind` are there.
+
+  The official kernel adds the four quotient constants together, but the
+  official checker only asks it to when it meets the record for `Quot`, so it
+  rejects `useQuot` ("unknown constant 'Quot'"). kefir (and kefir-wasm,
+  `4ed5a3b`) and pestka (`b1fa46a`) add all four as soon as they meet any of the
+  records, and accept, and so do canonical-min, con-leche, con-ron and
+  con-ron-stream, which bring their own prelude. No false statement follows from
+  that, as the quotient constants they add are the genuine ones. Since the
+  quotient constants belong to `Init.Prelude`, it is debatable whether a checker
+  has to notice that one is missing, hence `either`; compare
+  `corner-cases/prelude-undeclared`.
+# Export of `useQuot` by lean4export (Lean v4.36.0), with one line deleted.
+file: tests/corner-cases/quot-missing-type.ndjson
+outcome: either

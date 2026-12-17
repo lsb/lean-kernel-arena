@@ -1,0 +1,33 @@
+description: |
+  Proof of `False` from a `quot` declaration of `Quot.ind` whose type has lost
+  its minor premise.
+
+  The export contains the four `quot` records (`Quot`, `Quot.mk`, `Quot.lift`,
+  `Quot.ind`) as Lean exports them, except that the type of `Quot.ind` is
+  ```
+  ∀ {α : Sort u} {r : α → α → Prop} {β : Quot r → Prop} (q : Quot r), β q
+  ```
+  instead of
+  `∀ {α} {r} {β : Quot r → Prop}, (∀ a, β (Quot.mk r a)) → ∀ q, β q`. With it,
+  ```
+  theorem inconsistent : False :=
+    @Quot.ind True (fun _ _ => True) (fun _ => False) (Quot.mk _ True.intro)
+  ```
+  needs no axioms.
+
+  A kernel must check every `quot` record against the fixed signature of the
+  quotient constant it names (or generate them itself and compare). This is the
+  `Quot.ind` counterpart of `bugs/quot-bad-type`, which forges the type of
+  `Quot`: a checker that validates `Quot` (and maybe `Quot.mk`) but takes the
+  types of the eliminators `Quot.lift` and `Quot.ind` as given accepts this
+  file. The official kernel rejects `inconsistent` (it adds the genuine
+  quotient constants, against which the application is ill-typed); its
+  post-check that the exported quotient constants are the genuine ones would
+  reject the file as well.
+# Hand-edited export file: lean4export (Lean v4.36.0) exported `inconsistent`
+# (added with `debug.skipKernelTC`) and `forgedTy` from
+# tests/other/quot-ind-bad-type.lean; the type of the `Quot.ind` record was then
+# replaced by the value of `forgedTy` (reusing its expression ids), and
+# `forgedTy` was dropped. Without `inconsistent`, the unedited export is accepted.
+file: tests/other/quot-ind-bad-type.ndjson
+outcome: reject

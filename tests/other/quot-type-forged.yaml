@@ -1,0 +1,33 @@
+description: |
+  An export whose `quot` record carries a forged type that nothing uses.
+
+  The export declares `Eq` and `False` as in `Init.Prelude`, followed by a
+  `quot` record named `Quot` (kind `type`) whose `type` is `False` instead of
+  `{α : Sort u} → (α → α → Prop) → Sort u`.  Unlike `bugs/quot-bad-type`, no
+  declaration refers to `Quot` afterwards, so a checker that replaces the
+  exported quotient constants by the kernel's own (as the official kernel and
+  `lean4lean` do) never runs into the forged type during checking.
+
+  The official checker still rejects the export: after replaying it,
+  `leanchecker --from-export` compares the exported `Quot`, `Quot.mk`,
+  `Quot.lift` and `Quot.ind` with the kernel's
+  ("Quotient post-check rejects the solution: Quotient constant mismatch on:
+  Quot"), just as recursors and constructors are compared with the ones the
+  kernel generates.
+
+  At the time of writing these checkers accept it:
+  `lean4lean` (rev `932afa1`: `main` in `Main.lean` erases the exported
+  `Quot.mk`/`Quot.lift`/`Quot.ind` before replaying and never compares the
+  exported `Quot` with the kernel's), `ind-models` (rev `86caadd`:
+  `KernelCheck.batchMetadataMismatches` compares every other kind of exported
+  constant with the kernel's but skips `quotInfo`), `mini` (rev `3a88e8c`:
+  `parseQuotInfo` ignores the exported types), `metalean` (rev `cc8ccb6`:
+  `stepQuot` in `Checker/Fast/Loader.lean` ignores them too) and
+  `canonical-min` (rev
+  `0acb45d`, which skips `Eq`, `False` and `Quot` because its host
+  environment already has them, see `bugs/host-name-shadow`).  None of them
+  uses the forged type for checking, so this is not exploitable there, but the
+  export is malformed.
+file: tests/other/quot-type-forged.ndjson
+outcome: reject
+# tests/bugs/quot-bad-type.ndjson without its final theorem.

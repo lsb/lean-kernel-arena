@@ -1,0 +1,32 @@
+description: |
+  An export that uses `Eq` and `Nat` without declaring them.
+
+  The file is the export of `other/prelude-undeclared-ok`,
+  `theorem zeroEqZero : Nat.zero = Nat.zero := Eq.refl Nat.zero`, with the
+  two `inductive` records (the blocks of `Eq` and `Nat`) deleted.  The only
+  declaration left is the theorem, whose type and value mention `Eq`,
+  `Eq.refl`, `Nat` and `Nat.zero`, none of which the export declares.  The
+  official kernel rejects it with `unknown constant 'Eq'`.
+
+  con-leche, con-ron and con-ron-stream accept it.  Before checking a stream
+  they put a built-in prelude in front of it (the blocks of `Eq`, `Nat`,
+  `Empty`, `False`, `Quot`, `Bool` and `And`), using the stream's own record
+  for a prelude declaration where it has one and *synthesising* the prelude's
+  record where it has none (con-leche `ac26ce1`:
+  `ConLeche/Frontend/Prepare.lean`, `frontOf`'s `m.getD p`; con-ron
+  `88739d4` and con-ron-stream `92e8450`:
+  `crates/con-ron-core/src/frontend/prepare.rs`, `front_of` /
+  `prepared_stream`).  So a stream that omits any of these blocks is checked
+  as if it contained them.
+
+  Whether a checker must reject this is debatable, hence `either`. `Eq` and
+  `Nat` are `Init.Prelude` declarations, and the README lets checkers treat
+  the prelude specially, as long as tests contain either the official
+  declarations or none of them.  Here they are absent, yet used.
+
+  This is not exploitable for a proof of `False` (the synthesised blocks are
+  the genuine ones), but the checkers accept a set of declarations that does
+  not form a valid environment.  con-agua and con-panqueque, which follow
+  con-ron's `frontOf`, presumably behave the same (not run).
+file: tests/corner-cases/prelude-undeclared.ndjson
+outcome: either

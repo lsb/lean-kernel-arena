@@ -1,0 +1,20 @@
+description: |
+  A quotient declaration in an export that does not declare `Eq`.
+
+  The kernel's quotient declaration refers to `Eq` (in the type of
+  `Quot.lift`), and the official kernel only admits it once `Eq` has been
+  declared with the expected shape (`quot_consts` / `check_eq_type`).  This
+  export consists only of the `quot` record for `Quot` and
+  `def Q : Type := @Quot.{1} Prop (fun a b => a)`; there is no `Eq`.  The
+  official kernel rejects it ("unknown constant 'Eq'").
+
+  The `mini` checker (rev `3a88e8c`) accepted it: `Environment.addQuot` in
+  `MiniKernel/Kernel.lean` builds the four quotient constants from hard-coded
+  types mentioning `Eq` by name, but never checks that `Eq` exists, let alone
+  that it is the expected inductive.  A checker that does this lets the export
+  pick what `Eq` in the type of `Quot.lift` means (or leave it undefined).
+
+  leck-kernel 0.5.0 (`0912109`) accepts this export too.
+file: tests/bugs/quot-no-eq.ndjson
+outcome: reject
+# Hand-written export file: lean4export cannot produce it.

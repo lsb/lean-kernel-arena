@@ -1,0 +1,9 @@
+description: |
+  `theorem zeroEqZero : Nat.zero = Nat.zero := Eq.refl Nat.zero`, exported with
+  everything it depends on: the inductive blocks of `Eq` and `Nat`.
+
+  This is the valid counterpart of `corner-cases/prelude-undeclared`, which is this
+  export with the two `inductive` records deleted.
+leanfile: tests/other/prelude-undeclared-ok.lean
+export-decls: ["zeroEqZero"]
+outcome: accept

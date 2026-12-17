@@ -1,0 +1,28 @@
+description: |
+  Quotient records whose names and kinds do not match.
+
+  The export is the export of
+  ```
+  def useInd.{u} : ∀ {α : Sort u} {r : α → α → Prop} {β : Quot r → Prop},
+      (∀ a, β (Quot.mk r a)) → ∀ q, β q := @Quot.ind.{u}
+  ```
+  (with `Eq` and the four `quot` records) edited in two places: the `quot`
+  record of kind `ind` is now named `Quot.lift` (and the one of kind `lift`
+  is named `Quot.ind`), and the value of `useInd` is `@Quot.lift.{u}`.  The
+  official kernel always declares the genuine quotient constants, so
+  `Quot.lift` takes two universe arguments and has a different type; it
+  rejects `useInd` ("incorrect number of universe levels parameters for
+  'Quot.lift'"), and its quotient post-check would reject the records too.
+
+  `metalean` (both `metalean-fast` and `metalean-slow`, rev `cc8ccb6`)
+  accepted it: `stepQuot` in `Checker/Fast/Loader.lean` binds the name of a
+  non-`type` record to the quotient constant of the record's `kind`
+  (`.bind c.name (.quot pos kind)`) without checking that the name is the one
+  Lean gives that constant, so in `metalean` `Quot.lift` *is* `Quot.ind`.
+  (The exported types are not checked either, see `other/quot-type-forged`.)
+  eink0rn (rev `ca5c1d2`) accepts it too.
+file: tests/bugs/quot-name-kind.ndjson
+outcome: reject
+# Produced by lean4export (toolchain from tests/lean-toolchain, v4.36.0) from the
+# Lean snippet above, then edited by hand: the names of the `lift` and `ind`
+# quot records are swapped and the value of `useInd` refers to `Quot.lift`.
