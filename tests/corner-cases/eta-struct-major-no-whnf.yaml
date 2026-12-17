@@ -15,6 +15,11 @@ description: |
   The official kernel may adopt this order, see
   <https://github.com/leanprover/lean4/pull/15351> and the overall plan in
   <https://github.com/leanprover/lean4/issues/14977>.
+
+  Lean v4.35.0 and v4.36.0 do not terminate within the time limit.
+  nightly-2026-11-14 accepts: since
+  <https://github.com/leanprover/lean4/pull/15371> it does not reduce the major
+  premise of `Acc.rec`, which is a proof, so `loopPair` is stuck and eta applies.
 leanfile: tests/corner-cases/eta-struct-major.lean
 export-decls: ["prodMajorNoWhnf"]
 outcome: either

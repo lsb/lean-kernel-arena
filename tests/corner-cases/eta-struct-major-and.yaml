@@ -14,6 +14,9 @@ description: |
   <https://github.com/leanprover/lean4/pull/15371>,
   <https://github.com/leanprover/lean4/issues/3213> and the overall plan in
   <https://github.com/leanprover/lean4/issues/14977>.
+
+  Lean v4.35.0 and v4.36.0 reject this. nightly-2026-11-14 contains that change
+  and accepts.
 leanfile: tests/corner-cases/eta-struct-major.lean
 export-decls: ["andMajorEta"]
 outcome: either

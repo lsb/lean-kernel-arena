@@ -9,6 +9,12 @@ description: |
   References:
 
   - Mario Carneiro, *The Type Theory of Lean*, MSc thesis
+
+  Lean v4.35.0 and v4.36.0 accept this, nightly-2026-11-14 rejects. The
+  elaborator has turned the `Acc.intro` in the annotation into an auxiliary
+  theorem, and since <https://github.com/leanprover/lean4/pull/15371> the
+  official kernel does not reduce a major premise that is a proof, so it does
+  not find the `Acc.intro`. See `corner-cases/rec-major-proof-acc`.
 leanfile: tests/corner-cases/alg-conv.lean
 export-decls: ["redex"]
 outcome: either

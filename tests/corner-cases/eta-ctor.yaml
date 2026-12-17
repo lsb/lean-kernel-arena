@@ -6,6 +6,9 @@ description: |
   official kernel may adopt eta-expansion of partially applied constructors,
   see https://github.com/leanprover/lean4/pull/15373. For a bug in a draft
   of that change, see `bugs/eta-ctor-alias`.
+
+  Lean v4.35.0 and v4.36.0 reject this. nightly-2026-11-14 contains that change
+  and accepts.
 leanfile: tests/corner-cases/eta-ctor.lean
 export-decls: ["etaCtor"]
 outcome: either
