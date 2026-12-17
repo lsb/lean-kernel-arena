@@ -1,0 +1,11 @@
+description: |
+  A recursor whose type is equal, but not identical, to the derived one.
+
+  The export declares an inductive type `B` with two constructors, with the type
+  `R` of its recursor replaced by `(fun _ : Type => R) Prop`.  The official
+  checker compares the exported recursor with the derived one syntactically, and
+  rejects it.  Other checkers compare them up to definitional equality, or do
+  not look at the exported recursor, and accept.
+# Hand-edited export file.
+file: tests/corner-cases/rec-type-redex.ndjson
+outcome: either

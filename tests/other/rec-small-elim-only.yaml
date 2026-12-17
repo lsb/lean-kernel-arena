@@ -1,0 +1,18 @@
+description: |
+  An inductive type in `Type` with a recursor that only eliminates into `Prop`.
+
+  The export declares an inductive type `B : Type` with two constructors, but
+  its recursor `B.rec` has no universe parameter, and a motive of type
+  `B → Prop`.  The kernel derives a recursor that eliminates into any sort, and
+  the official checker rejects the file (invalid recursor).
+
+  con-leche (ac26ce1), con-ron (88739d4) and con-ron-stream (92e8450) accept it.
+  They read off the exported recursor whether the type has large elimination,
+  and only check that it may have it (con-leche:
+  `ConLeche/Kernel/Inductives/BlockRec.lean`, `blockLargeElimAllowed`).  evmlean
+  (7157f68) accepts it too, and so do mini (3a88e8c) and sokonanoda (3e55ea5),
+  which derive the recursor and ignore the exported one.  The exported recursor
+  is weaker than the right one, so this is not a way to prove `False`.
+# Hand-edited export file.
+file: tests/other/rec-small-elim-only.ndjson
+outcome: reject

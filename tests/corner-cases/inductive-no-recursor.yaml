@@ -1,0 +1,16 @@
+description: |
+  An inductive type without its recursor.
+
+  The export declares `inductive Dos : Type | a | b` with an empty list of
+  recursors (`"recs":[]`).  lean4export always writes the recursors.  The official
+  checker derives the recursor itself and compares the *exported* recursors with
+  the derived ones, but does not ask for all of them to be there, so it accepts.
+
+  eink0rn (`ca5c1d2`: "the block's recursors are [], expected ["Dos.rec"]") and
+  kefir (`4ed5a3b`) reject the file.  Nothing false can be derived from a missing
+  constant, but the file is not what an exporter writes, so both answers are
+  reasonable.
+# Export of `inductive Dos : Type | a | b` by lean4export (Lean v4.36.0), with the
+# recursor deleted.
+file: tests/corner-cases/inductive-no-recursor.ndjson
+outcome: either

@@ -1,0 +1,27 @@
+description: |
+  An ill-typed recursor rule of an inductive proposition, which nothing uses.
+
+  The export declares `inductive Prp : Prop | mk (p : Prop) : Prp` with its
+  ordinary recursor, which only eliminates into `Prop`, except that its rule is
+  ```
+  fun motive mk p => mk Prop      -- instead of fun motive mk p => mk p
+  ```
+  This is ill typed, since `mk` expects a proposition.  The official checker
+  rejects the file ("Invalid recursor Prp.rec").
+
+  This is the declaration-checking half of `bugs/rec-rule-proof-irrel`: both
+  right-hand sides are proofs, and `mk Prop` seems to have the type `motive
+  (Prp.mk Prop)`, so a checker that compares the exported rule with the derived one
+  by definitional equality, without type checking it first, calls them equal by
+  proof irrelevance.  eink0rn (`ca5c1d2`, `checkRecursorMatches` in
+  `src/Front/Block.hs`) accepts the file for this reason.  It goes on with the rule it
+  derived, so this cannot be exploited.  sedno (`4bf543a`) accepts it because it
+  never looks at the exported rules, see `other/rec-rules-swapped`.
+
+  kiota (`f7c0960`), mini (`3a88e8c`) and nanoclo (`b8cefd0`) accept it too.
+
+  sokonanoda (`3e55ea5`) accepts this export as well.
+# Export of `inductive Prp : Prop | mk (p : Prop) : Prp` by lean4export (Lean
+# v4.36.0), with the right-hand side of the rule of `Prp.rec` replaced.
+file: tests/other/rec-rule-ill-typed-proof.ndjson
+outcome: reject

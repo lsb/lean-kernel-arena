@@ -1,0 +1,9 @@
+description: |
+  An inductive type without indices whose `numIndices` is 1.
+
+  The official checker does not look at `numIndices` of an inductive type (nor
+  at `numNested`, `isRec` and `isReflexive`), which the kernel computes itself,
+  and accepts the file.  Most other checkers compare the number.
+# Hand-edited export file.
+file: tests/corner-cases/inductive-num-indices.ndjson
+outcome: either

@@ -1,0 +1,28 @@
+description: |
+  A recursor whose motive is restricted to `Prop`, although the type is in
+  `Type`.
+
+  The export declares `inductive Dos : Type | a | b` with its ordinary recursor
+  `Dos.rec.{u}`, except that the motive has the type `Dos → Prop` instead of
+  `Dos → Sort u`.  The universe parameter `u` is still declared, but no longer
+  used.  The result is well typed, and weaker than the genuine recursor.  The
+  official checker compares the exported recursor with the one it derives and
+  rejects the file ("Invalid recursor Dos.rec").
+
+  evmlean (`7157f68`) accepts it.  `_checkGroupRec` in `contracts/LeanKernel.sol`
+  checks the parts of an exported recursor's type one by one, and
+  `_checkMotiveSort` only checks that the motive ends in *some* sort, which has to
+  be `Prop` if the type may only eliminate into `Prop`.  A recursor that is too
+  weak cannot be exploited, but the export is malformed, and evmlean uses the
+  exported recursor from then on.  `bugs/rec-rule-ill-founded` and
+  `bugs/large-elim-index-occurs` exploit other gaps in the same checks.
+
+  evmlean does not look at some other fields of an exported block either: a wrong
+  `cidx` of a constructor, or a wrong `all` or `k: false` of a recursor, pass too.
+  mini (`3a88e8c`) also accepts this file.
+
+  sokonanoda (`3e55ea5`) accepts this export as well.
+# Export of `inductive Dos : Type | a | b` by lean4export (Lean v4.36.0), with
+# `Sort u` replaced by `Sort 0`.
+file: tests/other/rec-small-motive.ndjson
+outcome: reject

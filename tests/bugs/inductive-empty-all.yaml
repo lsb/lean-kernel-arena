@@ -1,0 +1,25 @@
+description: |
+  An inductive type whose `all` field is the empty list.
+
+  The export declares the empty proposition `False` with its ordinary
+  `False.rec`, but the inductive type's `all` field is `[]` instead of
+  `[False]`.  Nothing else is wrong.  The official kernel builds the block
+  from that list and fails with `invalid empty (mutual) inductive datatype
+  declaration`; con-leche and con-ron reject it as `inductive type False lists
+  [] in its all field; the block's types are [False]`.  With `all` set to
+  `[False]` every checker accepts the file.
+
+  con-ron-stream (`92e8450`) accepts it.  Its checking core is a con-ron
+  revision from before con-ron ported con-leche's validation of the block's
+  `all` lists (con-leche #640, con-ron `56d3c2f1`), and its block validation
+  (`crates/con-ron-core/src/frontend/export_c.rs`, `validate_ind_d`, which the
+  streaming driver `crates/con-ron/src/bin/con-ron-stream.rs` calls in its
+  pass 2) never looks at the `all` field of an inductive type or recursor.
+  A recursor with `"all":[]` is accepted the same way (the official kernel
+  reports `Invalid recursor`).
+
+  Not exploitable for a proof of `False`: the block checked is the record's
+  list of types, whatever `all` says (`bugs/inductive-split-all` and
+  `bugs/inductive-forged-all` are rejected).
+file: tests/bugs/inductive-empty-all.ndjson
+outcome: reject

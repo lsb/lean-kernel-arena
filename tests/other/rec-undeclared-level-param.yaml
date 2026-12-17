@@ -1,0 +1,24 @@
+description: |
+  A recursor whose type uses a universe parameter that it does not declare.
+
+  The export declares `inductive Uno.{v} : Type v | one` with its ordinary
+  recursor `Uno.rec.{u, v}`, except that the recursor's `levelParams` are `[u, w]`.
+  Its type and its rule still mention `v`, which is therefore undeclared.  The
+  official checker compares the exported recursor with the one it derives and
+  rejects the file ("Invalid recursor Uno.rec").
+
+  eink0rn (`ca5c1d2`) accepts it.  `checkRecursorMatches` in `src/Front/Block.hs`
+  renames the exported parameters to its own, `[u, v]`, by position, and then
+  compares the types.  It does not check that the exported type only uses the
+  declared parameters, so `v`, which is left alone, is mistaken for eink0rn's own
+  parameter `v`.  As eink0rn goes on with the recursor it derived, this cannot be
+  exploited, but the export is malformed.
+
+  mini (`3a88e8c`) accepts it too, and mathgraph (`bc704ee`) panics while
+  reading it.
+
+  sokonanoda (`3e55ea5`) accepts this export as well.
+# Export of `inductive Uno.{v} : Type v | one` by lean4export (Lean v4.36.0), with the
+# name `w` added and put in the place of `v` in the `levelParams` of `Uno.rec`.
+file: tests/other/rec-undeclared-level-param.ndjson
+outcome: reject

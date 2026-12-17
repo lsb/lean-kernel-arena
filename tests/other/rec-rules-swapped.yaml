@@ -1,0 +1,30 @@
+description: |
+  A recursor whose two rules have their right-hand sides swapped, and which
+  nothing uses.
+
+  The export declares `inductive Dos : Type | a | b` with its ordinary recursor,
+  except that the rule for `Dos.a` returns the minor premise of `Dos.b`, and
+  conversely:
+  ```
+  Dos.a: fun motive a b => b        -- instead of fun motive a b => a
+  Dos.b: fun motive a b => a        -- instead of fun motive a b => b
+  ```
+  Both rules have the wrong type.  No declaration uses `Dos.rec`, so a checker that
+  derives its own recursor and never looks at the exported rules does not notice.
+  The official checker compares the two and rejects the file ("Invalid recursor
+  Dos.rec").
+
+  sedno (`4bf543a`) accepts it: it compares the type of an exported recursor with
+  the one it derives, but not its rules, nor `k` and the numbers of parameters,
+  indices, motives and minor premises.  It reduces with the derived rules, so this
+  cannot be exploited (it rejects `bugs/rec-rule-wrong-arg`), but the export is
+  malformed.  See `other/quot-type-forged` for the same question about the
+  quotient constants.
+
+  kiota (`f7c0960`) and mini (`3a88e8c`) accept it too.
+
+  sokonanoda (`3e55ea5`) accepts this export as well.
+# Export of `inductive Dos : Type | a | b` by lean4export (Lean v4.36.0), with the two
+# `rhs` fields of the rules of `Dos.rec` swapped.
+file: tests/other/rec-rules-swapped.ndjson
+outcome: reject

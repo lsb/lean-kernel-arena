@@ -1,0 +1,17 @@
+description: |
+  An inductive type whose `isRec` flag is wrong.
+
+  The export declares a copy `N` of the natural numbers, with `isRec` set to
+  `false`.  Nothing else is wrong.  The kernel computes this flag itself when it
+  adds the declaration, and the official checker does not compare the two: after
+  replaying the declarations it compares the exported constructors and recursors
+  with the kernel's, but not the inductive types.  So it accepts.  The same holds
+  for `isReflexive`, `numIndices` and `numNested`.
+
+  eink0rn (`ca5c1d2`), kefir (`4ed5a3b`) and pestka (`b1fa46a`) reject the file,
+  because they compare the flag with the one they compute.  A checker must not
+  *use* the exported flag (structure eta depends on it), but whether it has to
+  ignore or to reject a wrong one is debatable, hence `either`.
+# Export of `tutorial/044_natDef` with one flag changed.
+file: tests/corner-cases/inductive-is-rec-forged.ndjson
+outcome: either
