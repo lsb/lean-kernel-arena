@@ -1,0 +1,30 @@
+description: |
+  The declarations to check are `fun X => X : Sort l → Sort r`, with 2000
+  universe parameters `u₀ … u₉₉₉, v₀ … v₉₉₉`, where `l` and `r` are equivalent
+  but differently written universe levels:
+
+      l = max over i of  imax (max uᵢ uᵢ₊₁) (max vᵢ vᵢ₊₁)
+      r = the same with each inner max flipped and the outer list reversed
+
+  and
+
+      l = max over i of  imax uᵢ (vᵢ+1), uᵢ, (max uᵢ vᵢ)+1
+      r = max over i, reversed, of  max (vᵢ+1) (uᵢ+1)
+
+  Each check compares `Sort l` with `Sort r`, i.e. decides `l = r` once.
+
+  Official normalizes both levels (`normalize` in `level.cpp`): it flattens the
+  `max`es, pushes successors inward, turns `imax a (b+1)` into `max a (b+1)`,
+  sorts the arguments by a total order and drops those subsumed by a larger
+  offset of the same base, then compares the results structurally. That is
+  **Θ(n log n)** in the number n of `max` arguments. Deciding `l ≤ r` and
+  `r ≤ l` by structural recursion instead (`max a b ≤ r` iff `a ≤ r` and
+  `b ≤ r`; `u ≤ max x y` if `u ≤ x` or `u ≤ y`) pairs every argument of one
+  side with every argument of the other, for **Θ(n²)**, and resolving an
+  `imax` by splitting on whether its parameter is zero and substituting into
+  both whole levels multiplies that by another n.
+leanfile: tests/perf/level-normalize.lean
+export-decls: ["lvl_imax", "lvl_succ"]
+outcome: accept
+compare-perf: true
+timeout: 40

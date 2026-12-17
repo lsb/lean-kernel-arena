@@ -1,0 +1,22 @@
+description: |
+  The declaration to check is
+
+      (3^4000000 / 2^3000000) % 1000000007 = 772141441
+
+  proved by `Eq.refl`, where every operation is a `Nat` kernel extension
+  (`Nat.pow`, `Nat.div`, `Nat.mod`): a 6.3-million-bit dividend, a
+  3-million-bit divisor and a 3.3-million-bit quotient.
+
+  Schoolbook long division (Knuth's algorithm D) costs the product of the
+  quotient and divisor lengths, about 2.4 × 10⁹ limb operations here.
+  Official hands the literals to GMP, whose division is subquadratic
+  (divide-and-conquer on top of fast multiplication), and needs about 0.1 s
+  for the whole test beyond start-up. Building the operands also needs
+  `Nat.pow` by repeated squaring with a fast multiplication; a checker that
+  unfolds `Nat.pow` instead makes 4 million multiplications of growing
+  numbers.
+leanfile: tests/perf/big-nat-div.lean
+export-decls: ["big_nat_div"]
+outcome: accept
+compare-perf: true
+timeout: 40

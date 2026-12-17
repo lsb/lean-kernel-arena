@@ -1,0 +1,30 @@
+description: |
+  The declarations to check are
+
+      (fun x => T[x]) a                = T[a]
+      (let x := a; T[x])               = T[a]
+      (fun x => fun y => f y x) T[a]   = fun y => f y T[a]
+
+  for variables `f : α → α → α` and `a : α`, each proved by `Eq.refl`, where
+  `T[x]` is the perfect binary tree `f t t` of depth 40 over the leaf `x`. In
+  the export `T[x]` is a DAG of 41 nodes, each the shared argument of the next;
+  as a tree it has 2⁴⁰ leaves.
+
+  Each comparison needs one operation on the whole of `T`: substituting `a` for
+  the bound `x` (beta and zeta), shifting the loose variables of `T[a]` under
+  the binder `y` (a de Bruijn kernel; a locally nameless one sees no loose
+  bound variables and does nothing), and comparing the result with the right
+  side, which is a different DAG with the same tree. A checker that caches
+  these traversals per shared subterm, or hash-conses its terms so that equal
+  subterms are equal pointers, does each in **Θ(depth)**. One that walks the
+  tree does **Θ(2^depth)** and does not finish.
+
+  Official's `instantiate` and `lift_loose_bvars` (`replace_rec_fn`) cache
+  their results per shared subterm, and its `is_def_eq` settles the sides with
+  the structural equality check of `quick_is_def_eq`, which caches pairs it
+  has already compared. `app-lam` asks the same of type inference.
+leanfile: tests/perf/shared-dag-substitution.lean
+export-decls: ["shared_beta", "shared_zeta", "shared_lift"]
+outcome: accept
+compare-perf: true
+timeout: 40

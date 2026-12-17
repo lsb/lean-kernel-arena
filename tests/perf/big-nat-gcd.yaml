@@ -1,0 +1,20 @@
+description: |
+  The declaration to check is
+
+      Nat.gcd (3^4000000 - 1) (3^3000000 - 1) = 3^1000000 - 1
+
+  proved by `Eq.refl` (an instance of `gcd (bᵐ - 1) (bⁿ - 1) = b^gcd(m,n) - 1`),
+  where every operation is a `Nat` kernel extension: the arguments of
+  `Nat.gcd` have 6.3 and 4.8 million bits.
+
+  Official hands the literals to GMP, whose `gcd` is subquadratic (a
+  half-gcd built on fast multiplication), and needs about 0.1 s beyond
+  start-up. Euclid's algorithm on big numbers, transliterated from
+  `Nat.gcd`'s definition, performs millions of long divisions; the binary
+  (Stein) gcd of common bignum libraries shifts and subtracts once per bit,
+  for **Θ(n²)** in the bit length n. Both are out of reach here.
+leanfile: tests/perf/big-nat-gcd.lean
+export-decls: ["big_nat_gcd"]
+outcome: accept
+compare-perf: true
+timeout: 40
