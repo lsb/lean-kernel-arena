@@ -1,0 +1,12 @@
+description: |
+  Two different names that are spelled the same once joined with dots.
+
+  `def «a.b»` has a name with the single component `a.b`, and `def a.b` a name
+  with the components `a` and `b`.  They are different names, so both
+  declarations can be in the same environment.
+
+  kiota (f7c0960) rejects the file with `duplicate declaration of a.b`, as its
+  parser represents a name as the string of its components joined with `.`.
+leanfile: tests/other/names-same-spelling.lean
+export-decls: ["t1", "t2"]
+outcome: accept

@@ -1,0 +1,11 @@
+description: |
+  A theorem that comes before the definition it uses.
+
+  The export declares `theorem t : T := fun p h => h` and, after it,
+  `def T : Prop := ∀ p : Prop, p → p`.  The official checker replays the
+  declarations in the order of their dependencies, regardless of the order in
+  the file, and accepts, and so does lean4lean.  The other checkers check the
+  declarations in the order of the file, and reject.
+# Hand-written export file.
+file: tests/corner-cases/decl-forward-reference.ndjson
+outcome: either

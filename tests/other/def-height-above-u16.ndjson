@@ -1,0 +1,15 @@
+{"meta":{"exporter":{"name":"hand-crafted","version":"3.1.0"},"format":{"version":"3.1.0"},"lean":{"githash":"611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9","version":"4.36.0"}}}
+{"in":1,"str":{"pre":0,"str":"d"}}
+{"in":2,"str":{"pre":0,"str":"p"}}
+{"ie":0,"sort":0}
+{"in":3,"str":{"pre":0,"str":"h"}}
+{"ie":1,"bvar":0}
+{"ie":2,"bvar":1}
+{"ie":3,"forallE":{"binderInfo":"default","name":3,"type":1,"body":2}}
+{"ie":4,"forallE":{"binderInfo":"default","name":2,"type":0,"body":3}}
+{"ie":5,"lam":{"binderInfo":"default","name":3,"type":1,"body":1}}
+{"ie":6,"lam":{"binderInfo":"default","name":2,"type":0,"body":5}}
+{"def":{"name":1,"levelParams":[],"type":4,"value":6,"hints":{"regular":65536},"safety":"safe","all":[1]}}
+{"in":4,"str":{"pre":0,"str":"t"}}
+{"ie":7,"const":{"name":1,"us":[]}}
+{"thm":{"name":4,"levelParams":[],"type":4,"value":7,"all":[4]}}

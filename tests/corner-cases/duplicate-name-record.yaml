@@ -1,0 +1,11 @@
+description: |
+  An export with two `in` records for the same name.
+
+  The name `T` is defined by records 1 and 5.  The definition of `T` refers to
+  the former and a theorem that uses `T` to the latter.  The official checker
+  accepts the file.  `lean4export` writes only one record for a name, and some
+  checkers rely on that: kiota, mathgraph, sokonanoda and sedno 2.3.0 (4bf543a)
+  reject the file, and nanoda declines it.
+# Hand-written export file.
+file: tests/corner-cases/duplicate-name-record.ndjson
+outcome: either

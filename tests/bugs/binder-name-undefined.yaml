@@ -1,0 +1,22 @@
+description: |
+  A binder whose `name` refers to a name index the export never defines.
+
+  The export declares `theorem t : ∀ (p : Prop), p → p := fun p h => h`, but
+  the inner `lam` record (the binder `h`) gives `"name":99`, and no `in`
+  record binds name index 99.  The file is malformed: the official reader
+  fails with `Name not found 99`.
+
+  con-leche, con-ron and con-ron-stream accept it.  Binder names do not matter
+  for typing, so their scanners parse the `name` field of `lam` and `forallE`
+  (and of `letE`) as a number and drop it without looking it up
+  (con-leche `ac26ce1`: `ConLeche/Frontend/Scan/Fast.lean`,
+  `scanLamExprLoop` / `scanForallExprLoop` / `scanLetExprLoop`; con-ron
+  `88739d4` and con-ron-stream `92e8450`:
+  `crates/con-ron-core/src/frontend/scan_fast.rs`, `scan_binder_expr_loop`'s
+  `Key::KName` arm and `scan_let_expr_loop`).  The same undefined index in a
+  `forallE` or `letE` binder is accepted too.
+
+  Not exploitable for a proof of `False`; it is an export the format does not
+  allow, accepted.
+file: tests/bugs/binder-name-undefined.ndjson
+outcome: reject

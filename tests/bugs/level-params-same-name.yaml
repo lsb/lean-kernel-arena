@@ -1,0 +1,17 @@
+description: |
+  A declaration with two universe parameters of the same name.
+
+  The export declares `theorem t.{u, u} : ∀ p : Prop, p → p := fun p h => h`.
+  The two occurrences of `u` refer to two `in` records that both define the name
+  `u`.  The official kernel rejects it (duplicate universe level parameter).
+
+  kiota (f7c0960) accepts it, as it identifies a name with the index of its
+  record, so the two parameters look different to the duplicate check.
+  canonical-min (0acb45d) accepts it as well.  As both checkers treat the
+  parameters consistently, this is not a way to prove `False`.
+
+  sedno 2.3.0 (4bf543a) accepts it too, while sedno 2.1.0 (dad9da6) rejected it
+  ("universe parameter u twice").
+# Hand-written export file: lean4export cannot produce it.
+file: tests/bugs/level-params-same-name.ndjson
+outcome: reject

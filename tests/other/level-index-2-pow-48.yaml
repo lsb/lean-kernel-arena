@@ -1,0 +1,22 @@
+description: |
+  A universe level index that is out of range, but not after truncation to 48
+  bits.
+
+  The export consists of the single definition `def P : Type := Sort l`, where `l`
+  is the level with index 2^48 = 281474976710656.  No such level is declared, and
+  the official reader rejects the file ("Level not found 281474976710656").  Truncated
+  to 48 bits (or to 32), the index is 0, the index of the level zero, and the file
+  reads as `def P : Type := Prop`.
+
+  evmlean (`7157f68`) accepts the file.  `encodeForChain` in `tools/lib.js` packs
+  the fields of a record into one 256-bit word, 48 bits each, without checking
+  that they fit (only numeric name components are checked), and the contract masks
+  each field with `F = 2^48 - 1` when reading it.  The same happens with the index
+  of a bound variable, so `fun (p : Prop) (h : p) => #281474976710656` passes for
+  `fun p h => h`; with fields that are followed by another one, the excess bits
+  end up in the next field.
+
+  kiota (`f7c0960`) accepts the file too.
+# Hand-written export file.
+file: tests/other/level-index-2-pow-48.ndjson
+outcome: reject

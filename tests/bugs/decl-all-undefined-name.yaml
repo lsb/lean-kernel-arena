@@ -1,0 +1,21 @@
+description: |
+  A theorem whose `all` field refers to a name index the export never
+  defines.
+
+  The export declares `theorem t : ∀ (p : Prop), p → p := fun p h => h` with
+  `"all":[99]`, and no `in` record binds name index 99.  The file is
+  malformed: the official reader fails with `Name not found 99`.
+
+  con-leche, con-ron and con-ron-stream accept it: their scanners read the
+  `all` list of a `def`, `thm` or `opaque` record as a list of numbers and
+  drop it without resolving the names (con-leche `ac26ce1`:
+  `ConLeche/Frontend/Scan/Fast.lean`, `scanDefDeclLoop` / `scanThmDeclLoop` /
+  `scanOpaqueDeclLoop`; con-ron `88739d4` and con-ron-stream `92e8450`:
+  `crates/con-ron-core/src/frontend/scan_fast.rs`, the `Key::KAll` arms of
+  `scan_def_decl_loop`, `scan_thm_decl_loop` and `scan_opaque_decl_loop`,
+  which bind the list to `_x`).
+
+  Not exploitable for a proof of `False`; it is an export the format does not
+  allow, accepted.
+file: tests/bugs/decl-all-undefined-name.ndjson
+outcome: reject

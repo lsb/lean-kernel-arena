@@ -1,0 +1,13 @@
+description: |
+  A definition with reducibility hint `regular 65536`.
+
+  The height of a definition is a `UInt32` in Lean, and one more than the
+  largest height of the definitions it uses, so a chain of 65536 definitions
+  reaches this height.  The official kernel accepts the file.
+
+  nanobruijn (2712fa6), nanoclo (b8cefd0), sokonanoda (3e55ea5) and mathgraph
+  (bc704ee) reject it, as they read the height into a `u16`
+  (`ReducibilityHint::Regular(u16)`).
+# Hand-written export file.
+file: tests/other/def-height-above-u16.ndjson
+outcome: accept

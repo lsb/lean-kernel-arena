@@ -1,0 +1,20 @@
+description: |
+  A `letE` record without its `nondep` field.
+
+  The export declares `theorem t : ∀ (p : Prop), p → p` with value
+  `let x : ∀ (p : Prop), p → p := fun p h => h; x`, but the `letE` record has
+  only `name`, `type`, `value` and `body`.  The field `nondep` is part of the
+  format (every `letE` that `lean4export` writes has it) and the official
+  reader requires it: it fails with `Expr.letE invalid`.
+
+  con-leche, con-ron and con-ron-stream accept it: their `letE` scanners
+  accept `nondep` but neither read it nor require it (con-leche `ac26ce1`:
+  `ConLeche/Frontend/Scan/Fast.lean`, `scanLetExprLoop`; con-ron `88739d4`
+  and con-ron-stream `92e8450`: `crates/con-ron-core/src/frontend/scan_fast.rs`,
+  `scan_let_expr_loop`, whose closing check `seen & 27 != 27` omits the
+  `nondep` bit).  The other required fields of every record kind are checked.
+
+  Not exploitable for a proof of `False`; it is an export the format does not
+  allow, accepted.
+file: tests/bugs/let-missing-nondep.ndjson
+outcome: reject

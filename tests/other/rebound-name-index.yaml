@@ -1,0 +1,22 @@
+description: |
+  An export that binds the same name index twice.
+
+  Every `in`/`il`/`ie` index in the export format is meant to be bound exactly
+  once; the official reader (`LeanExport.Parse.addName` and friends) rejects
+  an index bound twice.  Here name index 1 is first bound to `h` and then
+  rebound to `q` before it is used, in an otherwise valid export proving
+  `∀ p : Prop, p → p`.  The official checker rejects it
+  ("Name index 1 bound twice").
+
+  Rebinding is harmless for a checker that resolves indices eagerly, but it
+  makes the meaning of an export depend on the reader: a reader that keeps the
+  first binding, one that keeps the last, and a tool that tracks indices
+  rather than names (as `metalean`'s filter does) can each see a different
+  file.  At the time of writing `lean4lean` (rev `932afa1`, through the
+  `lean4export` reader at `df81913`), `canonical-min` (rev `0acb45d`, reader
+  at `f297dfe`), `ind-models` (rev `86caadd`, `Format/Parse.lean`), `mini`
+  (rev `3a88e8c`, `Export.Parse.addName`) and `metalean` (rev `cc8ccb6`,
+  `Export.put`) silently overwrite the first binding and accept.
+file: tests/other/rebound-name-index.ndjson
+outcome: reject
+# Hand-written export file: lean4export cannot produce it.
