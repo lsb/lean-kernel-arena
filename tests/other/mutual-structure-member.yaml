@@ -13,8 +13,7 @@ description: |
   theorem Label.get_mk (b : Bool) : (Label.mk b).get = b := rfl
   ```
 
-  A projection only needs a type with one constructor and no indices.  It does
-  not matter that `Label` is declared together with another type.  (Structure
+  A projection only needs a type with one constructor.  It does not matter that `Label` is declared together with another type.  (Structure
   *eta* is a different matter, see `corner-cases/eta-struct-mutual-member`.)
 
   sedno (`4bf543a`) rejects this ("projection out of a term whose type is not a
